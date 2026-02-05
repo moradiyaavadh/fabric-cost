@@ -1,7 +1,7 @@
 {
   "name": "Textile Cost Calculator",
   "short_name": "Textile App",
-  "start_url": "./abc_pwa.html",
+  "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#0d1117",
   "theme_color": "#0d1117",

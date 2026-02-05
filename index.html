@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0d1117">
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Textile Web App</title>
+
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+margin:0;
+font-family:-apple-system,BlinkMacSystemFont,"SF Pro",Arial,sans-serif;
+background:linear-gradient(180deg,#0d1117,#161b22);
+min-height:100vh;
+color:#e6edf3}
+.app{max-width:480px;margin:auto;padding:20px}
+h2{text-align:center;margin-bottom:20px;font-weight:600}
+.home-buttons{display:grid;grid-template-columns:repeat(1,1fr);gap:14px}
+.glass-btn{
+height:70px;font-size:16px;font-weight:600;color:#f0f6fc;
+border-radius:18px;border:1px solid rgba(255,255,255,.12);
+background:rgba(255,255,255,.08);
+backdrop-filter:blur(14px)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);
+display:none;align-items:center;justify-content:center;z-index:100}
+.modal-box{
+width:94%;max-width:480px;max-height:90vh;overflow-y:auto;
+padding:18px;border-radius:22px;
+background:rgba(255,255,255,.10);
+backdrop-filter:blur(20px);
+border:1px solid rgba(255,255,255,.15)}
+.row{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+label{font-size:12px;font-weight:600;color:#c9d1d9}
+input{
+width:100%;padding:10px;font-size:15px;
+border-radius:12px;
+border:1px solid rgba(255,255,255,.12);
+background:rgba(255,255,255,.12);color:#f0f6fc}
+.flex-1{flex:1}
+.group-box{
+margin-top:16px;padding:12px;
+border-radius:14px;border:1px solid rgba(255,255,255,.18)}
+button{
+padding:14px;font-size:16px;font-weight:600;
+border-radius:16px;border:none}
+.calc-btn{background:#2ea043;color:white;flex:1}
+.reset-btn{background:#ff453a;color:white;flex:1}
+.btn-row{display:flex;gap:10px;margin-top:12px}
+.result{text-align:center;margin-top:10px;font-weight:600}
+</style>
+</head>
+
+<script>
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("service-worker.js");
+}
+</script>
+
+
+<body>
+
+<div class="app">
+<h2>Home</h2>
+<div class="home-buttons">
+<button class="glass-btn" onclick="openForm('tar')">Tar Calculator</button>
+<button class="glass-btn" onclick="openForm('pano')">Pano Calculator</button>
+<button class="glass-btn" onclick="openForm('production')">Production Calculator</button>
+<button class="glass-btn" onclick="openForm('fabric')">Fabric Cost Calculator</button>
+</div>
+</div>
+
+<div class="modal" id="modal">
+<div class="modal-box">
+<h2 id="title"></h2>
+<div id="formArea"></div>
+<button class="reset-btn" style="width:100%" onclick="closeForm()">Close</button>
+</div>
+</div>
+
+<script>
+const modal=document.getElementById("modal");
+const title=document.getElementById("title");
+const formArea=document.getElementById("formArea");
+
+/* ================= OPEN FORM ================= */
+function openForm(type){
+modal.style.display="flex";
+
+/* ===== TAR (USES PANO INPUT) ===== */
+if(type==="tar"){
+title.innerText="Tar Calculator";
+formArea.innerHTML=`
+<div class="group-box">
+<div class="row">
+<div class="flex-1"><label>Pano</label><input id="t_pano"></div>
+<div class="flex-1"><label>Reed</label><input id="t_reed"></div>
+</div>
+<div class="row">
+<div class="flex-1"><label>Border Ghar</label><input id="t_bg"></div>
+<div class="flex-1"><label>Border Tar</label><input id="t_bt"></div>
+<div class="flex-1"><label>Body Tar</label><input id="t_body"></div>
+</div>
+<div class="result" id="tar_result"></div>
+<div class="btn-row">
+<button class="calc-btn" onclick="calcTar()">Calculate</button>
+<button class="reset-btn" onclick="resetForm()">Reset</button>
+</div>
+</div>`;
+return;
+}
+
+/* ===== PANO ===== */
+if(type==="pano"){
+title.innerText="Pano Calculator";
+formArea.innerHTML=`
+<div class="group-box">
+<div class="row">
+<div class="flex-1"><label>Total Tar</label><input id="p_tar"></div>
+<div class="flex-1"><label>Reed</label><input id="p_reed"></div>
+</div>
+<div class="row">
+<div class="flex-1"><label>Border Ghar</label><input id="p_bg"></div>
+<div class="flex-1"><label>Border Tar</label><input id="p_bt"></div>
+<div class="flex-1"><label>Body Tar</label><input id="p_body"></div>
+</div>
+<div class="result" id="pano_result"></div>
+<div class="btn-row">
+<button class="calc-btn" onclick="calcPano()">Calculate</button>
+<button class="reset-btn" onclick="resetForm()">Reset</button>
+</div>
+</div>`;
+return;
+}
+
+/* ===== PRODUCTION ===== */
+if(type==="production"){
+title.innerText="Production Calculator";
+formArea.innerHTML=`
+<div class="group-box">
+<div class="row">
+<div class="flex-1"><label>Pick</label><input id="pr_pick"></div>
+<div class="flex-1"><label>RPM</label><input id="pr_rpm"></div>
+<div class="flex-1"><label>Efficiency %</label><input id="pr_eff"></div>
+</div>
+<div class="result" id="prod_result"></div>
+<div class="btn-row">
+<button class="calc-btn" onclick="calcProduction()">Calculate</button>
+<button class="reset-btn" onclick="resetForm()">Reset</button>
+</div>
+</div>`;
+return;
+}
+
+/* ===== FABRIC COST (100% ORIGINAL & UNTOUCHED) ===== */
+title.innerText="Fabric Cost Calculator";
+formArea.innerHTML=`
+
+<div class="group-box">
+<div class="row">
+<div class="flex-1"><label>Total Tar</label><input id="f_tar" oninput="autoPano();autoWarp();autoWeft();autoExpense()"></div>
+<div class="flex-1"><label>Reed</label><input id="f_reed" oninput="autoPano()"></div>
+</div>
+<div class="row">
+<div class="flex-1"><label>Border Ghar</label><input id="f_bg" oninput="autoPano()"></div>
+<div class="flex-1"><label>Border Tar</label><input id="f_bt" oninput="autoPano()"></div>
+<div class="flex-1"><label>Body Tar</label><input id="f_body" oninput="autoPano()"></div>
+</div>
+<div class="result" id="f_pano_result"></div>
+</div>
+
+<div class="group-box">
+<div class="row">
+<div class="flex-1"><label>Pick</label><input id="f_pick" oninput="autoProduction();autoWeft();autoExpense()"></div>
+<div class="flex-1"><label>RPM</label><input id="f_rpm" oninput="autoProduction();autoExpense()"></div>
+<div class="flex-1"><label>Efficiency %</label><input id="f_eff" oninput="autoProduction();autoExpense()"></div>
+</div>
+<div class="result" id="f_prod_result"></div>
+</div>
+
+<div class="group-box">
+<div class="row">
+<div class="flex-1"><label>Warp Denier</label><input id="w_denier" oninput="autoWarp()"></div>
+<div class="flex-1"><label>Warp TPM</label><input id="w_tpm" oninput="autoWarp()"></div>
+<div class="flex-1"><label>Warp Cost</label><input id="w_cost" oninput="autoWarp()"></div>
+</div>
+<div class="result" id="warp_cost"></div>
+</div>
+
+<div class="group-box">
+<div class="row">
+<div class="flex-1"><label>Weft Denier</label><input id="wf_denier" oninput="autoWeft()"></div>
+<div class="flex-1"><label>Weft TPM</label><input id="wf_tpm" oninput="autoWeft()"></div>
+<div class="flex-1"><label>Weft Cost</label><input id="wf_cost" oninput="autoWeft()"></div>
+</div>
+<div class="result" id="weft_cost"></div>
+</div>
+
+<div class="group-box">
+<div class="row">
+<div class="flex-1"><label>Expenses</label><input id="exp" value="1600" oninput="autoExpense()"></div>
+<div class="flex-1"><label>Extra</label><input id="extra" value="1" oninput="autoExpense()"></div>
+</div>
+<div class="result" id="expense_pm"></div>
+</div>
+
+<div class="group-box">
+<div class="result" id="total_cost"></div>
+</div>
+`;
+}
+
+/* ================= CALCULATIONS ================= */
+
+/* TAR FROM PANO (INVERSE FORMULA) */
+function calcTar(){
+let pano=+t_pano.value,r=+t_reed.value,bg=+t_bg.value,bt=+t_bt.value,bd=+t_body.value;
+if(!pano||!r||!bg||!bt||!bd)return;
+tar_result.innerText="Total Tar : "+(((pano*(r/2)-2*bg)*bd)+(2*bg*bt)).toFixed(2);
+}
+
+/* PANO */
+function calcPano(){
+let t=+p_tar.value,r=+p_reed.value,bg=+p_bg.value,bt=+p_bt.value,bd=+p_body.value;
+if(!t||!r||!bg||!bt||!bd)return;
+pano_result.innerText="Pano : "+((((t-2*bg*bt)/bd)+2*bg)/(r/2)).toFixed(2);
+}
+
+/* PRODUCTION */
+function calcProduction(){
+let pick=+pr_pick.value,rpm=+pr_rpm.value,eff=+pr_eff.value;
+if(!pick||!rpm||!eff)return;
+prod_result.innerText="Production : "+(((rpm*36.576)/pick)*(eff/100)).toFixed(2);
+}
+
+/* ===== FABRIC AUTO LOGIC (UNCHANGED) ===== */
+let warp=0,weft=0,expM=0;
+
+function autoPano(){
+if(!f_tar.value||!f_reed.value||!f_bg.value||!f_bt.value||!f_body.value)return;
+f_pano_result.innerText="Pano : "+
+((((f_tar.value-2*f_bg.value*f_bt.value)/f_body.value)+2*f_bg.value)/(f_reed.value/2)).toFixed(2);
+}
+
+function autoProduction(){
+if(!f_pick.value||!f_rpm.value||!f_eff.value)return;
+let p=((f_rpm.value*36.576)/f_pick.value)*(f_eff.value/100);
+f_prod_result.innerText="Production : "+p.toFixed(2);
+}
+
+function autoWarp(){
+if(!w_denier.value||!f_tar.value)return;
+let d=+w_denier.value,t=+w_tpm.value;
+if(t)d*=t<1500?1.10:1.15;
+let wt=(d*f_tar.value)/90000; wt+=wt*0.10;
+if(w_cost.value){
+let c=wt*(+w_cost.value+5); c+=c*0.05;
+warp=c/100;
+warp_cost.innerText="Warp Cost : "+warp.toFixed(2);
+}
+autoTotal();
+}
+
+function autoWeft(){
+if(!wf_denier.value||!f_pick.value||!f_pano_result.innerText)return;
+let pano=parseFloat(f_pano_result.innerText.replace("Pano :",""));
+let d=+wf_denier.value,t=+wf_tpm.value;
+if(t)d*=t<1500?1.10:1.15;
+let wt=((pano+6)*f_pick.value*d)/90000;
+if(wf_cost.value){
+let c=wt*(+wf_cost.value+5); c+=c*0.05;
+weft=c/100;
+weft_cost.innerText="Weft Cost : "+weft.toFixed(2);
+}
+autoTotal();
+}
+
+function autoExpense(){
+if(!f_prod_result.innerText)return;
+let p=parseFloat(f_prod_result.innerText.replace("Production :",""));
+expM=(+exp.value/p)+(+extra.value);
+expense_pm.innerText="Expenses / m : ₹ "+expM.toFixed(2);
+autoTotal();
+}
+
+function autoTotal(){
+total_cost.innerText="TOTAL COST / METER : ₹ "+(warp+weft+expM).toFixed(2);
+}
+
+function resetForm(){
+formArea.querySelectorAll("input").forEach(i=>i.value="");
+formArea.querySelectorAll(".result").forEach(r=>r.innerText="");
+warp=weft=expM=0;
+}
+
+function closeForm(){
+modal.style.display="none";
+formArea.innerHTML="";
+}
+</script>
+
+</body>
+</html>
